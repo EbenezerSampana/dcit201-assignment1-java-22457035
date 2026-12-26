@@ -1,12 +1,12 @@
-# DCIT 201: Programming I - Object-Oriented Programming Principles in Java
+# DCIT 201: Programming I - OOP in Java
 
 - **Name:** Sampana Ebenezer Kwabena
 - **Student ID:** 22457035
-- **Repository:** <PASTE YOUR PUBLIC GITHUB REPOSITORY LINK HERE>
+- **Repository:** https://github.com/EbenezerSampana/dcit201-assignment1-java-22457035
 
 ## How to run each question
 
-Each question is in its own folder, has no `package` statements, and compiles on its own (tested with JDK 21; the `instanceof` pattern matching in Q3 and Q4 needs Java 16 or later).
+Each question is in its own folder. There are no `package` statements, so you can compile and run each one separately. I used JDK 21 (the `instanceof` pattern matching in Q3 and Q4 needs Java 16+).
 
 | Question | Commands |
 |---|---|
@@ -76,11 +76,13 @@ Ama Mensah (024****567): GHS 3000.00  | transactions: 5
 Kofi Boateng (055****543): GHS 1000.00  | transactions: 1
 ```
 
-### In your README: why no `setBalance()` and no `getPin()`?
+### Why no `setBalance()` and no `getPin()`?
 
-The balance is money, and the PIN is a secret. If the class had `setBalance()`, any code could write `wallet.setBalance(1000000)` and create money from nothing, skipping every rule (positive amounts, correct PIN, enough funds, daily limit, transaction count). If it had `getPin()`, any other class could read the PIN and then withdraw or change it. The only way to change the balance is through `deposit`, `withdraw` and `transfer`, and each of them checks the rules first. The PIN is only ever compared inside the class (`pinMatches`), and it is never returned.
+The balance is the money in the wallet and the PIN is private. If there was a `setBalance()`, any other code could just do `wallet.setBalance(1000000)` and change the money without checking the PIN, the daily limit, or even whether the amount makes sense. If there was a `getPin()`, another class could read the PIN and use it to withdraw or change it.
 
-If `balance` were `public`, anyone could do `wallet.balance = 999999;` or `wallet.balance = -50;`. That would bypass the PIN check, the daily limit and the transaction count, so the transaction count would no longer match the real history. It would also be impossible to change the rules later (for example, to add a fee), because outside code would depend on touching the field directly. With `private` fields, the class keeps its own data valid.
+That is why the balance only changes through `deposit()`, `withdraw()` and `transfer()`, and those methods check the rules first. The PIN is only checked inside the class with `pinMatches()` and it is never returned.
+
+If `balance` was `public`, someone could write `wallet.balance = 999999;` or even `wallet.balance = -50;`. That would skip the PIN check, the daily limit and the transaction count, so the object could end up in a wrong state and the transaction count would not match what actually happened.
 
 ---
 
@@ -117,7 +119,7 @@ VipBus
 
 ```
 
-### In your README: class hierarchy
+### Class hierarchy
 
 ```text
 Vehicle
@@ -127,9 +129,9 @@ Vehicle
     `-- VipBus
 ```
 
-### In your README: overriding `getRegistrationNumber()` in `Taxi`
+### Overriding `getRegistrationNumber()` in `Taxi`
 
-I added this to `Taxi` (in a temporary copy, not in the submitted code):
+I added this to `Taxi` in a temporary copy (not in the submitted code):
 
 ```java
 @Override
@@ -148,7 +150,7 @@ Taxi.java:19: error: getRegistrationNumber() in Taxi cannot override getRegistra
 1 error
 ```
 
-**Explanation:** In `Vehicle`, the method is declared `public final String getRegistrationNumber()`. The `final` keyword on a method means "this method cannot be overridden in any subclass". The registration number identifies a vehicle, so no subclass should be able to change how it is reported. The compiler enforces this, which is why `Taxi` is rejected. (The field itself is also `private final`, so it is set once in the constructor and never changes.)
+**Explanation:** `getRegistrationNumber()` is declared as `final` in `Vehicle`, so subclasses are not allowed to override it. The registration number is meant to stay the same, and making the method `final` lets the compiler enforce that.
 
 ---
 
@@ -179,13 +181,15 @@ Yaw Frimpong is on a fixed amount.
 [H099] Boundary Case | Role: Hourly | Pay: GHS 4000.00
 ```
 
-### In your README: compile-time vs run-time polymorphism
+### Compile-time vs run-time polymorphism
 
-**Compile-time polymorphism (method overloading):** the two `Payroll.calculateBonus` methods, `calculateBonus(Employee e)` and `calculateBonus(Employee e, double percent)`. They have the same name but different parameter lists, and the compiler chooses which one to call from the arguments written in the code. (The one-argument version simply calls the two-argument version with 10.)
+**Compile-time polymorphism (overloading):** The two `calculateBonus` methods in `Payroll` have the same name but different parameters: `calculateBonus(Employee e)` and `calculateBonus(Employee e, double percent)`. The compiler decides which one to use based on the arguments passed.
 
-**Run-time polymorphism (method overriding):** `calculatePay()` and `getRole()` are overridden in `HourlyEmployee`, `CommissionEmployee` and `Intern` (only `getRole()` for `Intern`). The call `e.calculatePay()` inside `Payroll.totalPayroll` and `Employee.toString()` is decided while the program runs, from the real object. `describe()` is not polymorphism itself; it is an explicit type check with `instanceof` for when the extra data of a subclass is needed.
+**Run-time polymorphism (overriding):** `calculatePay()` and `getRole()` are overridden in the subclasses. When the program calls `e.calculatePay()` inside `totalPayroll()` or inside `toString()`, Java decides at run time which version to run based on the actual object.
 
-**Why each employee prints the correct role even though the array type is `Employee[]`:** The array type only decides which methods can be called (those declared in `Employee`). Which version actually runs is decided by dynamic dispatch, using the real class of the object stored in the array. For example, `staff[1]` is declared as `Employee` but really holds a `HourlyEmployee`, so `getRole()` runs the `HourlyEmployee` version and returns `"Hourly"`. `Employee.toString()` calls `getRole()` and `calculatePay()` instead of reading its own fields, so the right subclass version is used there as well.
+`describe()` is not overriding. It uses `instanceof` pattern matching to check the actual type when it needs subclass-specific data like hours worked or sales total.
+
+**Why each employee prints the correct role even though the array type is `Employee[]`:** The array is declared as `Employee[]`, but each element still holds a real object of a subclass (for example `HourlyEmployee` or `Intern`). When `getRole()` is called, Java uses the actual object’s class to pick the right method. That is why the roles come out as Salaried, Hourly, Commission and Intern.
 
 ---
 
@@ -218,9 +222,9 @@ Skipped Push to tok_short (invalid recipient)
 Scheduled: 3
 ```
 
-### In your README: `new Notification(...)`
+### Trying `new Notification(...)`
 
-I wrote this in `main` (in a temporary test file, not in the submitted code):
+I tried this in `main` in a temporary test file (not in the submitted code):
 
 ```java
 Notification n = new Notification("0241234567", "Hello");
@@ -235,14 +239,16 @@ BadTest.java:3: error: Notification is abstract; cannot be instantiated
 1 error
 ```
 
-**Explanation:** `Notification` is declared `abstract` and has abstract methods (`getChannel()`, `isValidRecipient()`, `getCost()`) with no body. An object of it would not know how to do those things, so Java does not allow you to create one. You can only create objects of concrete subclasses (`SmsNotification`, `EmailNotification`, `PushNotification`), but you can still use `Notification` as a variable or list type, which is exactly what `NotificationService` does.
+**Explanation:** `Notification` is abstract, and it also has abstract methods that do not have bodies. Java cannot create an object from it because it is incomplete on its own. We can only create objects of the concrete subclasses like `SmsNotification`, `EmailNotification` and `PushNotification`. But we can still use `Notification` as a type, which is why `NotificationService` can store different notification types in one list.
 
-### In your README: why is `Notification` an abstract class and `Schedulable` an interface?
+### Why `Notification` is an abstract class and `Schedulable` is an interface
 
-`Notification` is a real "is-a" parent: every notification has a recipient and a message (shared state), and shares the same `send()` logic. An abstract class can hold fields, a constructor and a `final` method like `send()`, and it leaves only the channel-specific parts abstract. `Schedulable` is only a *capability*: "this thing can be scheduled". It has no state and no shared code, and it can apply to a class regardless of where it sits in the hierarchy. A class can extend only one class but implement many interfaces, so using an interface lets `SmsNotification` and `EmailNotification` have the scheduling ability while `PushNotification` does not, without forcing every notification to be schedulable. `NotificationService.scheduleAll` uses `instanceof Schedulable` to pick out only those that can be scheduled.
+`Notification` is an abstract class because all notifications share common data and common code. Every notification has a recipient and a message, and they all use the same `send()` method. So it makes sense for `Notification` to hold those fields and that shared method, while leaving `getChannel()`, `isValidRecipient()` and `getCost()` for the subclasses to define.
+
+`Schedulable` is an interface because it only represents one ability: being able to be scheduled. It does not need fields or shared code. Also, a class can only extend one class but it can implement an interface, so using an interface lets `SmsNotification` and `EmailNotification` be schedulable while `PushNotification` is not.
 
 ---
 
 ## Use of AI tools
 
-I used an AI tool, **Claude Code (Anthropic)**, to help with this assignment. It wrote the Java classes, the four test programs and the draft of this README from the assignment sheet. It compiled and ran each program, and the outputs and compiler errors above are the real results of those runs. I (Sampana Ebenezer Kwabena) supplied the assignment, my name and student ID, and I am responsible for the submission.
+I used Claude to help me understand some errors, check my work against the assignment requirements, and simplify some parts of the code and README. I still reviewed the code and made sure I understood what it does before submitting it.

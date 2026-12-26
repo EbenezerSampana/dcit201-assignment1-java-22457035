@@ -32,8 +32,6 @@ public class MoMoWallet {
         this.transactionCount = 0;
     }
 
-    // ---------- private helpers (validation lives in one place) ----------
-
     private static boolean isValidPhone(String phone) {
         return phone != null && phone.matches("0\\d{9}");
     }
@@ -43,10 +41,8 @@ public class MoMoWallet {
     }
 
     private boolean pinMatches(String attempt) {
-        return attempt != null && attempt.equals(pin);
+        return pin.equals(attempt);
     }
-
-    // ---------- operations ----------
 
     public boolean deposit(double amount) {
         if (amount <= 0) {
@@ -61,10 +57,7 @@ public class MoMoWallet {
         if (!pinMatches(pin)) {
             return false;
         }
-        if (amount <= 0) {
-            return false;
-        }
-        if (amount > balance) {
+        if (amount <= 0 || amount > balance) {
             return false;
         }
         if (withdrawnToday + amount > DAILY_LIMIT) {
@@ -76,19 +69,14 @@ public class MoMoWallet {
         return true;
     }
 
-    /**
-     * Uses this wallet's withdraw() and the receiver's deposit().
-     * The sender's single transaction is counted by withdraw(), so a transfer
-     * is one transaction for the sender (and one deposit for the receiver).
-     */
     public boolean transfer(MoMoWallet to, double amount, String pin) {
-        if (to == null || to == this || to.phoneNumber.equals(this.phoneNumber)) {
+        if (to == null || to == this) {
             return false;
         }
         if (!withdraw(amount, pin)) {
             return false;
         }
-        to.deposit(amount); // amount is already known to be > 0
+        to.deposit(amount);
         return true;
     }
 
@@ -99,8 +87,6 @@ public class MoMoWallet {
         this.pin = newPin;
         return true;
     }
-
-    // ---------- getters only (no setBalance, no getPin) ----------
 
     public String getOwnerName() {
         return ownerName;
@@ -118,7 +104,6 @@ public class MoMoWallet {
         return transactionCount;
     }
 
-    /** 0241234567 -> 024****567 */
     public String getMaskedPhone() {
         return phoneNumber.substring(0, 3) + "****" + phoneNumber.substring(7);
     }

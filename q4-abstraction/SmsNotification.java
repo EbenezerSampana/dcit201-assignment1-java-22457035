@@ -27,7 +27,13 @@ public class SmsNotification extends Notification implements Schedulable {
     @Override
     public double getCost() {
         int length = getMessage().length();
-        int parts = Math.max(1, (length + CHARS_PER_SMS - 1) / CHARS_PER_SMS);
+        int parts = length / CHARS_PER_SMS;
+        if (length % CHARS_PER_SMS != 0) {
+            parts++;
+        }
+        if (parts == 0) {
+            parts = 1;
+        }
         return parts * COST_PER_SMS;
     }
 
