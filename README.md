@@ -22,47 +22,47 @@ Each question is in its own folder. There are no `package` statements, so you ca
 ### Output
 
 ```text
-Created: Ama Mensah (024****567): GHS 0.00
-Created: Kofi Boateng (055****543): GHS 0.00
+Created: Abena Serwaa (024****567): GHS 0.00
+Created: Kojo Danquah (055****543): GHS 0.00
 
 --- Deposits ---
-Deposit 8000 into Ama (valid): true
-Deposit -50 into Ama (invalid): false
-Deposit 0 into Ama (invalid): false
-Ama balance: 8000.0
+Deposit 8000 into Abena (valid): true
+Deposit -50 into Abena (invalid): false
+Deposit 0 into Abena (invalid): false
+Abena balance: 8000.0
 
 --- Withdrawals ---
 Withdraw 100 with wrong PIN: false
 Withdraw 500 with correct PIN: true
 Withdraw 0 with correct PIN: false
-Ama balance: 7500.0
+Abena balance: 7500.0
 
 --- Transfer ---
-Ama -> Kofi 1000 (valid): true
-Ama -> Kofi 100 with wrong PIN: false
-Ama -> null: false
-Ama -> Ama (same wallet): false
-Ama: Ama Mensah (024****567): GHS 6500.00
-Kofi: Kofi Boateng (055****543): GHS 1000.00
+Abena -> Kojo 1000 (valid): true
+Abena -> Kojo 100 with wrong PIN: false
+Abena -> null: false
+Abena -> Abena (same wallet): false
+Abena: Abena Serwaa (024****567): GHS 6500.00
+Kojo: Kojo Danquah (055****543): GHS 1000.00
 
 --- Larger than balance ---
-Kofi withdraws 5000 (balance is 1000): false
+Kojo withdraws 5000 (balance is 1000): false
 
 --- Daily limit (GHS 5000.0) ---
 Withdraw 3000 (total 4500, allowed): true
 Withdraw 600 (total 5100, breaks limit): false
 Withdraw 500 (total 5000, exactly the limit): true
 Withdraw 1 more (over the limit): false
-Ama balance: 3000.0
+Abena balance: 3000.0
 
 --- PIN change ---
 Change PIN with wrong old PIN: false
 Change PIN to 'abcd' (not digits): false
 Change PIN to '12' (too short): false
 Change PIN 1234 -> 5678: true
-Ama withdraws 10 with old PIN 1234: false
-Ama transfers 10 to Kofi with old PIN: false
-Ama transfers 10 to Kofi with new PIN: false (daily limit already used, so it fails)
+Abena withdraws 10 with old PIN 1234: false
+Abena transfers 10 to Kojo with old PIN: false
+Abena transfers 10 to Kojo with new PIN: false (daily limit already used, so it fails)
 
 --- Invalid wallets are rejected ---
 Caught (phone=12345, pin=1234): Phone number must be 10 digits starting with 0.
@@ -72,17 +72,17 @@ Caught (phone=0241234567, pin=12345): PIN must be exactly 4 digits.
 Caught (phone=0241234567, pin=12a4): PIN must be exactly 4 digits.
 
 --- Final state ---
-Ama Mensah (024****567): GHS 3000.00  | transactions: 5
-Kofi Boateng (055****543): GHS 1000.00  | transactions: 1
+Abena Serwaa (024****567): GHS 3000.00  | transactions: 5
+Kojo Danquah (055****543): GHS 1000.00  | transactions: 1
 ```
 
 ### Why no `setBalance()` and no `getPin()`?
 
-The balance is the money in the wallet and the PIN is private. If there was a `setBalance()`, any other code could just do `wallet.setBalance(1000000)` and change the money without checking the PIN, the daily limit, or even whether the amount makes sense. If there was a `getPin()`, another class could read the PIN and use it to withdraw or change it.
+I did not add `setBalance()` because the balance should only change through methods that check the rules. If `setBalance()` existed, any class could call `wallet.setBalance(1000000)` and skip the PIN check, the daily limit, and even the check for a negative amount. Those methods also update the transaction count, so a setter could leave the count wrong.
 
-That is why the balance only changes through `deposit()`, `withdraw()` and `transfer()`, and those methods check the rules first. The PIN is only checked inside the class with `pinMatches()` and it is never returned.
+I did not add `getPin()` because the PIN is private on purpose. If another class could read it, it could withdraw money or change the PIN without going through `pinMatches()` inside the class.
 
-If `balance` was `public`, someone could write `wallet.balance = 999999;` or even `wallet.balance = -50;`. That would skip the PIN check, the daily limit and the transaction count, so the object could end up in a wrong state and the transaction count would not match what actually happened.
+If `balance` were `public`, someone could just write `wallet.balance = 999999;` or `wallet.balance = -50;`. That would bypass all the checks in `deposit()`, `withdraw()` and `transfer()`. The wallet could end up with an invalid balance, and the transaction count would not match what really happened. So I only provide `getBalance()` for reading, and the balance changes only inside the class.
 
 ---
 
@@ -150,7 +150,7 @@ Taxi.java:19: error: getRegistrationNumber() in Taxi cannot override getRegistra
 1 error
 ```
 
-**Explanation:** `getRegistrationNumber()` is declared as `final` in `Vehicle`, so subclasses are not allowed to override it. The registration number is meant to stay the same, and making the method `final` lets the compiler enforce that.
+**Explanation:** I declared `getRegistrationNumber()` as `final` in `Vehicle`. That stops any subclass from overriding it, so the compiler gives the error above. I did this because a vehicle's registration number should never change.
 
 ---
 
@@ -160,22 +160,22 @@ Taxi.java:19: error: getRegistrationNumber() in Taxi cannot override getRegistra
 
 ```text
 === Staff ===
-[S001] Dr. Esi Owusu | Role: Salaried | Pay: GHS 6000.00
-[H002] Kwame Asante | Role: Hourly | Pay: GHS 4750.00
-[C003] Akosua Darko | Role: Commission | Pay: GHS 4500.00
-[I004] Yaw Frimpong | Role: Intern | Pay: GHS 1200.00
+[S001] Dr. Afia Boateng | Role: Salaried | Pay: GHS 6000.00
+[H002] Kofi Mensah | Role: Hourly | Pay: GHS 4750.00
+[C003] Adjoa Owusu | Role: Commission | Pay: GHS 4500.00
+[I004] Kwesi Osei | Role: Intern | Pay: GHS 1200.00
 
 === Total payroll: GHS 16450.00 ===
 
-=== Bonus for Kwame Asante ===
+=== Bonus for Kofi Mensah ===
 Default bonus (10%): GHS 475.00
 Bonus at 15%:        GHS 712.50
 
 === describe() ===
-Dr. Esi Owusu is on a fixed amount.
-Kwame Asante worked 180.0 hours.
-Akosua Darko sold GHS 50000.00.
-Yaw Frimpong is on a fixed amount.
+Dr. Afia Boateng is on a fixed amount.
+Kofi Mensah worked 180.0 hours.
+Adjoa Owusu sold GHS 50000.00.
+Kwesi Osei is on a fixed amount.
 
 === Extra check: exactly 160 hours ===
 [H099] Boundary Case | Role: Hourly | Pay: GHS 4000.00
@@ -183,13 +183,13 @@ Yaw Frimpong is on a fixed amount.
 
 ### Compile-time vs run-time polymorphism
 
-**Compile-time polymorphism (overloading):** The two `calculateBonus` methods in `Payroll` have the same name but different parameters: `calculateBonus(Employee e)` and `calculateBonus(Employee e, double percent)`. The compiler decides which one to use based on the arguments passed.
+**Compile-time polymorphism (overloading):** In `Payroll` I wrote two `calculateBonus` methods with the same name but different parameters: `calculateBonus(Employee e)` and `calculateBonus(Employee e, double percent)`. The compiler picks the right one from the arguments I pass.
 
-**Run-time polymorphism (overriding):** `calculatePay()` and `getRole()` are overridden in the subclasses. When the program calls `e.calculatePay()` inside `totalPayroll()` or inside `toString()`, Java decides at run time which version to run based on the actual object.
+**Run-time polymorphism (overriding):** `calculatePay()` and `getRole()` are overridden in the subclasses. When `totalPayroll()` or `toString()` calls `e.calculatePay()` or `e.getRole()`, Java checks the real object inside `e` at run time and runs that subclass's version.
 
-`describe()` is not overriding. It uses `instanceof` pattern matching to check the actual type when it needs subclass-specific data like hours worked or sales total.
+`describe()` is not an override. I use `instanceof` pattern matching there because I need data that only some subclasses have, such as hours worked or sales total.
 
-**Why each employee prints the correct role even though the array type is `Employee[]`:** The array is declared as `Employee[]`, but each element still holds a real object of a subclass (for example `HourlyEmployee` or `Intern`). When `getRole()` is called, Java uses the actual object’s class to pick the right method. That is why the roles come out as Salaried, Hourly, Commission and Intern.
+**Why each employee prints the correct role with `Employee[]`:** The array is declared as `Employee[]`, but each slot holds an actual subclass object, like `HourlyEmployee` or `Intern`. When `getRole()` is called, Java looks at the object's real class, not the array's type. That is why the output shows Salaried, Hourly, Commission and Intern.
 
 ---
 
@@ -239,13 +239,13 @@ BadTest.java:3: error: Notification is abstract; cannot be instantiated
 1 error
 ```
 
-**Explanation:** `Notification` is abstract, and it also has abstract methods that do not have bodies. Java cannot create an object from it because it is incomplete on its own. We can only create objects of the concrete subclasses like `SmsNotification`, `EmailNotification` and `PushNotification`. But we can still use `Notification` as a type, which is why `NotificationService` can store different notification types in one list.
+**Explanation:** `Notification` is abstract and has abstract methods with no bodies, so it is incomplete. Java will not let me create an object from it. I can only create objects of the concrete subclasses `SmsNotification`, `EmailNotification` and `PushNotification`. I can still use `Notification` as a type, which is how `NotificationService` keeps all three in one `List<Notification>`.
 
 ### Why `Notification` is an abstract class and `Schedulable` is an interface
 
-`Notification` is an abstract class because all notifications share common data and common code. Every notification has a recipient and a message, and they all use the same `send()` method. So it makes sense for `Notification` to hold those fields and that shared method, while leaving `getChannel()`, `isValidRecipient()` and `getCost()` for the subclasses to define.
+I made `Notification` an abstract class because every notification shares the same data (`recipient` and `message`) and the same `send()` method. Only `getChannel()`, `isValidRecipient()` and `getCost()` are different for each channel, so I left those abstract for the subclasses to fill in.
 
-`Schedulable` is an interface because it only represents one ability: being able to be scheduled. It does not need fields or shared code. Also, a class can only extend one class but it can implement an interface, so using an interface lets `SmsNotification` and `EmailNotification` be schedulable while `PushNotification` is not.
+I made `Schedulable` an interface because it only describes one ability: being able to be scheduled. It does not need fields or shared code. A class can only extend one class, but it can implement an interface, so `SmsNotification` and `EmailNotification` can implement `Schedulable` while `PushNotification` does not.
 
 ---
 

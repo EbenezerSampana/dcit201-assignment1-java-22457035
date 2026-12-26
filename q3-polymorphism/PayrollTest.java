@@ -7,10 +7,10 @@ public class PayrollTest {
 
     public static void main(String[] args) {
         Employee[] staff = {
-            new Employee("Dr. Esi Owusu", "S001", 6000.00),
-            new HourlyEmployee("Kwame Asante", "H002", 25.00, 180),     // 160 normal + 20 overtime
-            new CommissionEmployee("Akosua Darko", "C003", 2000.00, 50000.00, 0.05),
-            new Intern("Yaw Frimpong", "I004")
+            new Employee("Dr. Afia Boateng", "S001", 6000.00),
+            new HourlyEmployee("Kofi Mensah", "H002", 25.00, 180),     // 160 normal + 20 overtime
+            new CommissionEmployee("Adjoa Owusu", "C003", 2000.00, 50000.00, 0.05),
+            new Intern("Kwesi Osei", "I004")
         };
 
         System.out.println("=== Staff ===");
